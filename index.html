@@ -993,6 +993,7 @@ async function sincronizar() {
   if (!servidorDisponible() || sincronizando || !navigator.onLine) { pintarEstado(); return; }
   sincronizando = true;
   let fallos = 0;
+  let ultimoError = '';
   try {
     for (const r of DATOS.filter(x => x.estado !== 'sincronizado')) {
       try {
@@ -1005,12 +1006,12 @@ async function sincronizar() {
         pendientes.forEach(e => e.subida = true);
         r.estado = 'sincronizado';
         await guardarReg(r);
-      } catch (err) { fallos++; }
+      } catch (err) { fallos++; ultimoError = err?.message || String(err); }
     }
   } finally {
     sincronizando = false;
     await refrescar();
-    if (fallos) aviso(fallos + ' registro(s) no se subieron: se reintentará con la señal');
+    if (fallos) aviso(fallos + ' no se subieron. Motivo: ' + ultimoError);
   }
 }
 window.addEventListener('online', () => sincronizar());
